@@ -1,10 +1,11 @@
 # SYL CMS ortak demo yayını
 
 Bu kılavuz, SYL web motorunu ve CMS örneğini herkesin kayıt olup deneyebileceği
-bir **geçici demo** olarak çalıştırır. GitHub deposu kaynak kodu, belgeleri,
-CI testlerini ve Docker imajı oluşturma tarifini barındırır. GitHub Pages tek
-başına Python sunucusu çalıştıramaz; canlı `/api/auth`, `/api/ambar` ve
-`.ambar` yazımı için HTTPS sağlayan bir container/Python hostu gerekir.
+bir **geçici demo** olarak çalıştırır. GitHub deposu kaynak kodu, belgeleri ve
+CI testlerini barındırır. GitHub Pages tek başına Python sunucusu çalıştıramaz;
+canlı `/api/auth`, `/api/ambar` ve
+`.ambar` yazımı için HTTPS sağlayan bir Python hostu gerekir. Docker zorunlu
+değildir; bu rehberdeki Render ayarı Python servisini doğrudan çalıştırır.
 Özel alan adı şart değildir; hostun verdiği alt alan adı kullanılabilir.
 
 ## Canlı demo davranışı
@@ -53,39 +54,25 @@ python3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_
 İlk değer `SYL_API_KEY`, ikinci değer `SYL_AMBAR_KEY` içindir. Terminal
 çıktılarını paylaşmayın.
 
-## Yerel container denemesi
+## Docker kullanmadan yayınlama (Render)
 
-Önce `Dockerfile` imajını oluşturun:
+Depo kökündeki `render.yaml`, CMS'i Render'ın Python servisi olarak başlatır;
+Docker imajı oluşturmaz. Render'da **New > Blueprint** ile bu depoyu seçin.
+Render, `SYL_API_KEY` ve `SYL_AMBAR_KEY` için rastgele gizli değerler üretir.
+İlk dağıtım tamamlanınca hostun verdiği HTTPS adresini açıp kayıt, giriş ve
+ortak içerik ekleme akışını deneyin. `/__health` HTTP 200 dönmelidir.
 
-```sh
-docker build -t syl-cms-demo .
-```
-
-Public demo değişkenlerini ortamınızda gizli tutup container'a verin; test
-ortamında bağlama örneği:
-
-```sh
-docker run --rm -p 8080:8080 \
-  -e SYL_PUBLIC_DEMO=1 \
-  -e SYL_COOKIE_SECURE=1 \
-  -e SYL_DEMO_RESET_SECONDS=900 \
-  -e SYL_API_KEY \
-  -e SYL_AMBAR_KEY \
-  -e SYL_AMBAR_DIR=/tmp/syl-demo \
-  syl-cms-demo
-```
-
-Bu komut için `SYL_API_KEY` ve `SYL_AMBAR_KEY` önceden ortamda tanımlı
-olmalıdır. `Secure` cookie nedeniyle HTTP localhost üzerinde kayıt/giriş
-tarayıcıda çalışmayabilir; HTTPS sağlayan bir hostta test edin veya yalnızca
-izole yerel deneme için `SYL_PUBLIC_DEMO` kapalı çalıştırın. `/__health`
-HTTP 200 verirse motor hazırdır; periyodik temizleme hatası olursa 503 verir.
+Ücretsiz servis boşta kaldığında uykuya geçebilir; ilk istek yavaş yanıt
+verebilir. `/tmp/syl-demo` geçici alandır: servis yeniden başlarsa demo
+hesapları ve içerikleri silinir. Uygulama ayrıca verileri her 900 saniyede
+sıfırlar. Bu, ortak test demosu içindir; gerçek kullanıcı verisi saklamayın.
 
 ## GitHub'da yayın akışı
 
 1. Değişiklikleri GitHub deposuna gönderin. `CI` workflow'u paket oluşturur ve
    `unittest` HTTP entegrasyonları dahil testleri çalıştırır.
-2. Hostta Dockerfile ile dağıtım oluşturup yukarıdaki secret ayarlarını ekleyin.
+2. Render Blueprint ile `render.yaml` üzerinden Python servisini oluşturun;
+   API ve şifreleme anahtarlarını hostun gizli ortam değişkenleri olarak tutun.
 3. HTTPS ve hostun verdiği genel URL'den kayıt/giriş, içerik ekleme ve
    düzenlemeyi deneyin.
 4. 15 dakika sonra hesapların ve içeriğin sıfırlandığını kontrol edin.
@@ -93,7 +80,7 @@ HTTP 200 verirse motor hazırdır; periyodik temizleme hatası olursa 503 verir.
    şifreli olduğunu, `SYL_AMBAR_KEY` ile açıldığını doğrulayın; anahtarı
    kullanıcılara dağıtmayın.
 
-GitHub Actions testleri uygulamayı public hosta kendiliğinden dağıtmaz.
-Host sağlayıcısı seçilmeden ve GitHub repository write erişimi verilmeden canlı
-URL yayımlanamaz. Depo, local development/test özelliğiyle de fork edilip
-çalıştırılabilir; yerel CMS'in varsayılanı public demo değildir.
+GitHub Actions testleri uygulamayı public hosta kendiliğinden dağıtmaz. Render
+hesabında Blueprint kurup servisi ilk kez oluşturmak gerekir. Depo, local
+development/test özelliğiyle de fork edilip çalıştırılabilir; yerel CMS'in
+varsayılanı public demo değildir.

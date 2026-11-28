@@ -24,7 +24,7 @@ adaptörü ve SYLDAMGA görsel/QR prototipleri bulunur.
 | [Proje durumu](docs/PROJE_DURUMU.md) | Gerçek özellik matrisi, mimari akış, avantajlar, sınırlar ve manuel test |
 | [Kurulum](docs/KURULUM.md) | Linux/macOS/Windows yerel çalıştırma adımları |
 | [Kalite ve testler](docs/KALITE_VE_TESTLER.md) | Otomatik HTTP testleri ve tarayıcı duman testi |
-| [Ortak demo yayını](docs/DEMO_YAYINI.md) | Docker, gizli ayarlar, 15 dakikalık sıfırlama ve canlı host gereksinimleri |
+| [Ortak demo yayını](docs/DEMO_YAYINI.md) | Docker'sız Python yayını, gizli ayarlar ve 15 dakikalık sıfırlama |
 | [Mimari](docs/mimari.md) | Dil motoru, web istekleri ve dosya yapısı |
 | [CMS rehberi](docs/CMS_REHBERI.md) | Uygulanmış CMS ile gelecek hedeflerin ayrımı |
 | [SYLDAMGA vizyonu](docs/SYLDAMGA_VIZYONU.md) | Süslemeli QR ile dHash kamera eşleşmesinin farkı |
@@ -124,12 +124,15 @@ başarı ölçütleri [test rehberinde](docs/KALITE_VE_TESTLER.md) açıklanmı�
 ## Canlı ortak demo
 
 GitHub Pages statik içerik sunar; Python CMS backend'i çalıştırmaz. Herkese
-açık kayıt/giriş ve SYLAMBAR kullanımı için Docker destekli bir host gerekir.
+açık kayıt/giriş ve SYLAMBAR kullanımı için Python çalıştıran bir host gerekir;
+Docker zorunlu değildir.
 Public demo tüm katılımcılar için ortaktır ve hesapları, oturumları ve içeriği
 15 dakikada bir sıfırlar. `.ambar` diskte AES-GCM ile şifrelenir; bu,
 kullanıcılar arası gizlilik veya üretim güvenliği anlamına gelmez. Kurulum,
 gizli ortam değişkenleri ve test adımları için
 [Ortak demo yayını](docs/DEMO_YAYINI.md) rehberine bakın.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Syl-Programming-Language/syl)
 
 ## Güçlü yanlar ve güvenli kullanım
 
